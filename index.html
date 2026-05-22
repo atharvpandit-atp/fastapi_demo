@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Day 1 API Tester</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background-color: #f4f6f9; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        button { background: #007bff; color: white; border: none; padding: 10px 15px; cursor: pointer; border-radius: 4px; margin: 5px 0; }
+        button:hover { background: #0056b3; }
+        .method-section { border-left: 5px solid #007bff; padding-left: 15px; margin: 20px 0; background: #fafafa; padding-top: 5px; padding-bottom: 10px;}
+        .post { border-color: #28a745; } .put { border-color: #ffc107; } .patch { border-color: #17a2b8; } .delete { border-color: #dc3545; }
+        pre { background: #272822; color: #f8f8f2; padding: 15px; border-radius: 4px; overflow-x: auto; max-height: 250px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🚀HTTP Method Tester Webpage</h2>
+    <p>Interact with your local FastAPI server running at <code>http://127.0.0.1:8000</code></p>
+
+    <div class="method-section">
+        <h3><span style="color:#007bff">GET</span> - Fetch Tasks</h3>
+        <button onclick="makeRequest('/tasks', 'GET')">Fetch All Tasks</button>
+    </div>
+
+    <div class="method-section post">
+        <h3><span style="color:#28a745">POST</span> - Create Task</h3>
+        <input type="text" id="postTitle" placeholder="Task Title" value="New Intern Task">
+        <input type="text" id="postNotes" placeholder="Notes" value="Successfully triggered a POST request">
+        <button onclick="triggerPost()">Send POST Request</button>
+    </div>
+
+    <div class="method-section put">
+        <h3><span style="color:#ffc107">PUT</span> - Complete Replace Task #1</h3>
+        <p><small>Must supply ALL fields. (Overwrites Title, Completed status, and Notes)</small></p>
+        <button onclick="triggerPut()">Send PUT Request (Overwrites Task 1)</button>
+    </div>
+
+    <div class="method-section patch">
+        <h3><span style="color:#17a2b8">PATCH</span> - Partially Update Task #2</h3>
+        <p><small>Only modifies the 'completed' field without touching Title or Notes.</small></p>
+        <button onclick="triggerPatch()">Send PATCH Request (Toggles completed to true)</button>
+    </div>
+
+    <div class="method-section delete">
+        <h3><span style="color:#dc3545">DELETE</span> - Remove Task</h3>
+        <input type="number" id="deleteId" placeholder="Task ID" value="1" style="width: 50px;">
+        <button onclick="triggerDelete()">Send DELETE Request</button>
+    </div>
+
+    <h3>Console Response Output:</h3>
+    <pre id="output">Click an HTTP operation button above to see the response payload and status code...</pre>
+</div>
+
+<script>
+    const BASE_URL = 'http://127.0.0.1:8000';
+
+    async function makeRequest(endpoint, method, bodyData = null) {
+        const outputElement = document.getElementById('output');
+        outputElement.innerText = "Sending request...";
+        
+        const options = {
+            method: method,
+            headers: { 'Content-Type': 'application/json' }
+        };
+        if (bodyData) options.body = JSON.stringify(bodyData);
+
+        try {
+            const response = await fetch(`${BASE_URL}${endpoint}`, options);
+            const data = await response.json();
+            
+            // Format output for display
+            outputElement.innerText = `HTTP STATUS CODE: ${response.status} ${response.statusText}\n\n` + 
+                                      JSON.stringify(data, null, 4);
+        } catch (error) {
+            outputElement.innerText = `Error connecting to backend: ${error.message}\nMake sure your Uvicorn server is running!`;
+        }
+    }
+
+    function triggerPost() {
+        const title = document.getElementById('postTitle').value;
+        const notes = document.getElementById('postNotes').value;
+        makeRequest('/tasks', 'POST', { title, notes, completed: false });
+    }
+
+    function triggerPut() {
+        // Complete overwrite object setup
+        makeRequest('/tasks/1', 'PUT', { 
+            title: "Completely Overwritten Task Title", 
+            completed: false, 
+            notes: "The old payload details are gone because PUT completely replaces data."
+        });
+    }
+
+    function triggerPatch() {
+        // Only sending partial modification payload
+        makeRequest('/tasks/2', 'PATCH', { completed: true });
+    }
+
+    function triggerDelete() {
+        const id = document.getElementById('deleteId').value;
+        makeRequest(`/tasks/${id}`, 'DELETE');
+    }
+</script>
+</body>
+</html>
