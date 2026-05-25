@@ -1,0 +1,684 @@
+[1mdiff --git a/index.html b/index.html[m
+[1mindex f31f8d2..ae9d268 100644[m
+[1m--- a/index.html[m
+[1m+++ b/index.html[m
+[36m@@ -1,107 +1,376 @@[m
+ <!DOCTYPE html>[m
+ <html lang="en">[m
+ <head>[m
+[31m-    <meta charset="UTF-8">[m
+[31m-    <title>Day 1 API Tester</title>[m
+[31m-    <style>[m
+[31m-        body { font-family: Arial, sans-serif; margin: 30px; background-color: #f4f6f9; }[m
+[31m-        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }[m
+[31m-        button { background: #007bff; color: white; border: none; padding: 10px 15px; cursor: pointer; border-radius: 4px; margin: 5px 0; }[m
+[31m-        button:hover { background: #0056b3; }[m
+[31m-        .method-section { border-left: 5px solid #007bff; padding-left: 15px; margin: 20px 0; background: #fafafa; padding-top: 5px; padding-bottom: 10px;}[m
+[31m-        .post { border-color: #28a745; } .put { border-color: #ffc107; } .patch { border-color: #17a2b8; } .delete { border-color: #dc3545; }[m
+[31m-        pre { background: #272822; color: #f8f8f2; padding: 15px; border-radius: 4px; overflow-x: auto; max-height: 250px; }[m
+[31m-    </style>[m
+[32m+[m[32m  <meta charset="UTF-8" />[m
+[32m+[m[32m  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>[m
+[32m+[m[32m  <title>Task API Tester</title>[m
+[32m+[m[32m  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>[m
+[32m+[m[32m  <style>[m
+[32m+[m[32m    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }[m
+[32m+[m
+[32m+[m[32m    :root {[m
+[32m+[m[32m      --bg:        #0d0f14;[m
+[32m+[m[32m      --surface:   #151820;[m
+[32m+[m[32m      --card:      #1c202c;[m
+[32m+[m[32m      --border:    #2a2f3e;[m
+[32m+[m[32m      --muted:     #3d4460;[m
+[32m+[m[32m      --text:      #e2e6f3;[m
+[32m+[m[32m      --dim:       #7b84a3;[m
+[32m+[m[32m      --get:       #4ade80;[m
+[32m+[m[32m      --post:      #60a5fa;[m
+[32m+[m[32m      --put:       #fbbf24;[m
+[32m+[m[32m      --patch:     #a78bfa;[m
+[32m+[m[32m      --delete:    #f87171;[m
+[32m+[m[32m      --get-bg:    #052e16;[m
+[32m+[m[32m      --post-bg:   #0c1d3b;[m
+[32m+[m[32m      --put-bg:    #2d1e04;[m
+[32m+[m[32m      --patch-bg:  #1e1535;[m
+[32m+[m[32m      --delete-bg: #2d0a0a;[m
+[32m+[m[32m      --radius:    10px;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    body {[m
+[32m+[m[32m      font-family: 'JetBrains Mono', monospace;[m
+[32m+[m[32m      background: var(--bg);[m
+[32m+[m[32m      color: var(--text);[m
+[32m+[m[32m      min-height: 100vh;[m
+[32m+[m[32m      padding: 32px 16px;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    .wrapper { max-width: 900px; margin: 0 auto; }[m
+[32m+[m
+[32m+[m[32m    /* Header */[m
+[32m+[m[32m    .header { margin-bottom: 36px; }[m
+[32m+[m[32m    .header h1 {[m
+[32m+[m[32m      font-family: 'Syne', sans-serif;[m
+[32m+[m[32m      font-size: clamp(1.6rem, 4vw, 2.4rem);[m
+[32m+[m[32m      font-weight: 800;[m
+[32m+[m[32m      letter-spacing: -0.5px;[m
+[32m+[m[32m      background: linear-gradient(135deg, #e2e6f3 40%, #7b84a3);[m
+[32m+[m[32m      -webkit-background-clip: text;[m
+[32m+[m[32m      -webkit-text-fill-color: transparent;[m
+[32m+[m[32m    }[m
+[32m+[m[32m    .header p { color: var(--dim); font-size: 0.8rem; margin-top: 6px; }[m
+[32m+[m[32m    .server-badge {[m
+[32m+[m[32m      display: inline-flex; align-items: center; gap: 8px;[m
+[32m+[m[32m      background: var(--card); border: 1px solid var(--border);[m
+[32m+[m[32m      border-radius: 6px; padding: 6px 12px; margin-top: 12px;[m
+[32m+[m[32m      font-size: 0.75rem; color: var(--dim);[m
+[32m+[m[32m    }[m
+[32m+[m[32m    .dot {[m
+[32m+[m[32m      width: 8px; height: 8px; border-radius: 50%;[m
+[32m+[m[32m      background: var(--get);[m
+[32m+[m[32m      box-shadow: 0 0 6px var(--get);[m
+[32m+[m[32m      animation: pulse 2s infinite;[m
+[32m+[m[32m    }[m
+[32m+[m[32m    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }[m
+[32m+[m
+[32m+[m[32m    /* Layout */[m
+[32m+[m[32m    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }[m
+[32m+[m[32m    @media(max-width:640px){ .grid{grid-template-columns:1fr;} }[m
+[32m+[m
+[32m+[m[32m    /* Cards */[m
+[32m+[m[32m    .card {[m
+[32m+[m[32m      background: var(--card);[m
+[32m+[m[32m      border: 1px solid var(--border);[m
+[32m+[m[32m      border-radius: var(--radius);[m
+[32m+[m[32m      padding: 20px;[m
+[32m+[m[32m      position: relative;[m
+[32m+[m[32m      overflow: hidden;[m
+[32m+[m[32m      transition: border-color .2s;[m
+[32m+[m[32m    }[m
+[32m+[m[32m    .card:hover { border-color: var(--muted); }[m
+[32m+[m[32m    .card.full { grid-column: 1/-1; }[m
+[32m+[m[32m    .card-accent {[m
+[32m+[m[32m      position: absolute; top: 0; left: 0;[m
+[32m+[m[32m      width: 4px; height: 100%;[m
+[32m+[m[32m    }[m
+[32m+[m[32m    .get-accent  { background: var(--get);    }[m
+[32m+[m[32m    .post-accent { background: var(--post);   }[m
+[32m+[m[32m    .put-accent  { background: var(--put);    }[m
+[32m+[m[32m    .patch-accent{ background: var(--patch);  }[m
+[32m+[m[32m    .del-accent  { background: var(--delete); }[m
+[32m+[m
+[32m+[m[32m    .method-label {[m
+[32m+[m[32m      font-size: 0.65rem; font-weight: 700; letter-spacing: 2px;[m
+[32m+[m[32m      text-transform: uppercase; padding: 3px 8px; border-radius: 4px;[m
+[32m+[m[32m      display: inline-block; margin-bottom: 10px;[m
+[32m+[m[32m    }[m
+[32m+[m[32m    .get-label   { color: var(--get);    background: var(--get-bg);    }[m
+[32m+[m[32m    .post-label  { color: var(--post);   background: var(--post-bg);   }[m
+[32m+[m[32m    .put-label   { color: var(--put);    background: var(--put-bg);    }[m
+[32m+[m[32m    .patch-label { color: var(--patch);  background: var(--patch-bg);  }[m
+[32m+[m[32m    .del-label   { color: var(--delete); background: var(--delete-bg); }[m
+[32m+[m
+[32m+[m[32m    .card h3 { font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: var(--text); }[m
+[32m+[m[32m    .card p  { font-size: 0.72rem; color: var(--dim); margin-bottom: 14px; line-height: 1.5; }[m
+[32m+[m
+[32m+[m[32m    /* Inputs */[m
+[32m+[m[32m    .field-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }[m
+[32m+[m[32m    input[type="text"], input[type="number"] {[m
+[32m+[m[32m      background: var(--surface);[m
+[32m+[m[32m      border: 1px solid var(--border);[m
+[32m+[m[32m      border-radius: 6px; color: var(--text);[m
+[32m+[m[32m      font-family: 'JetBrains Mono', monospace;[m
+[32m+[m[32m      font-size: 0.75rem; padding: 8px 10px;[m
+[32m+[m[32m      outline: none; flex: 1; min-width: 100px;[m
+[32m+[m[32m      transition: border-color .2s;[m
+[32m+[m[32m    }[m
+[32m+[m[32m    input:focus { border-color: var(--muted); }[m
+[32m+[m[32m    input[type="number"] { max-width: 80px; flex: none; }[m
+[32m+[m
+[32m+[m[32m    /* Buttons */[m
+[32m+[m[32m    .btn {[m
+[32m+[m[32m      border: none; cursor: pointer;[m
+[32m+[m[32m      font-family: 'JetBrains Mono', monospace;[m
+[32m+[m[32m      font-size: 0.75rem; font-weight: 600;[m
+[32m+[m[32m      padding: 9px 16px; border-radius: 6px;[m
+[32m+[m[32m      display: inline-flex; align-items: center; gap: 6px;[m
+[32m+[m[32m      transition: filter .15s, transform .1s;[m
+[32m+[m[32m      white-space: nowrap;[m
+[32m+[m[32m    }[m
+[32m+[m[32m    .btn:hover  { filter: brightness(1.15); }[m
+[32m+[m[32m    .btn:active { transform: scale(.97); }[m
+[32m+[m[32m    .btn-get    { background: var(--get-bg);    color: var(--get);    border: 1px solid var(--get);    }[m
+[32m+[m[32m    .btn-post   { background: var(--post-bg);   color: var(--post);   border: 1px solid var(--post);   }[m
+[32m+[m[32m    .btn-put    { background: var(--put-bg);    color: var(--put);    border: 1px solid var(--put);    }[m
+[32m+[m[32m    .btn-patch  { background: var(--patch-bg);  color: var(--patch);  border: 1px solid var(--patch);  }[m
+[32m+[m[32m    .btn-delete { background: var(--delete-bg); color: var(--delete); border: 1px solid var(--delete); }[m
+[32m+[m
+[32m+[m[32m    /* Task list */[m
+[32m+[m[32m    .task-list { display: flex; flex-direction: column; gap: 8px; }[m
+[32m+[m[32m    .task-item {[m
+[32m+[m[32m      display: flex; align-items: center; gap: 12px;[m
+[32m+[m[32m      background: var(--surface); border: 1px solid var(--border);[m
+[32m+[m[32m      border-radius: 8px; padding: 10px 14px;[m
+[32m+[m[32m      font-size: 0.78rem; transition: background .2s;[m
+[32m+[m[32m    }[m
+[32m+[m[32m    .task-item.done .task-title { text-decoration: line-through; color: var(--dim); }[m
+[32m+[m[32m    .task-id {[m
+[32m+[m[32m      min-width: 28px; height: 28px; border-radius: 6px;[m
+[32m+[m[32m      background: var(--muted); color: var(--text);[m
+[32m+[m[32m      display: flex; align-items: center; justify-content: center;[m
+[32m+[m[32m      font-size: 0.65rem; font-weight: 700;[m
+[32m+[m[32m    }[m
+[32m+[m[32m    .task-info { flex: 1; }[m
+[32m+[m[32m    .task-title { font-weight: 600; }[m
+[32m+[m[32m    .task-notes { font-size: 0.68rem; color: var(--dim); margin-top: 2px; }[m
+[32m+[m[32m    .task-badge {[m
+[32m+[m[32m      font-size: 0.6rem; padding: 2px 7px; border-radius: 4px;[m
+[32m+[m[32m      font-weight: 700; letter-spacing: 1px;[m
+[32m+[m[32m    }[m
+[32m+[m[32m    .badge-done   { background: var(--get-bg);    color: var(--get);    }[m
+[32m+[m[32m    .badge-pending{ background: var(--delete-bg); color: var(--delete); }[m
+[32m+[m[32m    .empty-state  { color: var(--dim); font-size: 0.78rem; text-align: center; padding: 20px 0; }[m
+[32m+[m
+[32m+[m[32m    /* Console */[m
+[32m+[m[32m    .console-header {[m
+[32m+[m[32m      display: flex; align-items: center; justify-content: space-between;[m
+[32m+[m[32m      margin-bottom: 10px;[m
+[32m+[m[32m    }[m
+[32m+[m[32m    .console-header span { font-size: 0.75rem; color: var(--dim); }[m
+[32m+[m[32m    .clear-btn {[m
+[32m+[m[32m      font-size: 0.65rem; color: var(--dim); background: none;[m
+[32m+[m[32m      border: 1px solid var(--border); border-radius: 4px;[m
+[32m+[m[32m      padding: 3px 8px; cursor: pointer; font-family: inherit;[m
+[32m+[m[32m      transition: color .2s;[m
+[32m+[m[32m    }[m
+[32m+[m[32m    .clear-btn:hover { color: var(--text); }[m
+[32m+[m
+[32m+[m[32m    pre#output {[m
+[32m+[m[32m      background: var(--surface);[m
+[32m+[m[32m      border: 1px solid var(--border);[m
+[32m+[m[32m      border-radius: 8px;[m
+[32m+[m[32m      padding: 16px;[m
+[32m+[m[32m      font-size: 0.75rem;[m
+[32m+[m[32m      line-height: 1.7;[m
+[32m+[m[32m      max-height: 300px;[m
+[32m+[m[32m      overflow-y: auto;[m
+[32m+[m[32m      color: var(--text);[m
+[32m+[m[32m      white-space: pre-wrap;[m
+[32m+[m[32m      word-break: break-all;[m
+[32m+[m[32m    }[m
+[32m+[m[32m    .status-ok   { color: var(--get);    }[m
+[32m+[m[32m    .status-err  { color: var(--delete); }[m
+[32m+[m[32m    .status-warn { color: var(--put);    }[m
+[32m+[m[32m  </style>[m
+ </head>[m
+ <body>[m
+[32m+[m[32m<div class="wrapper">[m
+[32m+[m
+[32m+[m[32m  <!-- Header -->[m
+[32m+[m[32m  <div class="header">[m
+[32m+[m[32m    <h1>Task API Tester</h1>[m
+[32m+[m[32m    <p>Interactive console for your local FastAPI server</p>[m
+[32m+[m[32m    <div class="server-badge">[m
+[32m+[m[32m      <span class="dot"></span>[m
+[32m+[m[32m      <span>http://127.0.0.1:8000</span>[m
+[32m+[m[32m    </div>[m
+[32m+[m[32m  </div>[m
+ [m
+[31m-<div class="container">[m
+[31m-    <h2>🚀HTTP Method Tester Webpage</h2>[m
+[31m-    <p>Interact with your local FastAPI server running at <code>http://127.0.0.1:8000</code></p>[m
+[32m+[m[32m  <div class="grid">[m
+[32m+[m
+[32m+[m[32m    <!-- GET -->[m
+[32m+[m[32m    <div class="card full">[m
+[32m+[m[32m      <div class="card-accent get-accent"></div>[m
+[32m+[m[32m      <span class="method-label get-label">GET</span>[m
+[32m+[m[32m      <h3>Fetch All Tasks</h3>[m
+[32m+[m[32m      <p>Retrieves every task from the server and renders them below.</p>[m
+[32m+[m[32m      <button class="btn btn-get" onclick="fetchAllTasks()">⬇ Fetch Tasks</button>[m
+[32m+[m[32m      <div id="task-list" style="margin-top:14px;">[m
+[32m+[m[32m        <p class="empty-state">Hit "Fetch Tasks" to load data.</p>[m
+[32m+[m[32m      </div>[m
+[32m+[m[32m    </div>[m
+ [m
+[31m-    <div class="method-section">[m
+[31m-        <h3><span style="color:#007bff">GET</span> - Fetch Tasks</h3>[m
+[31m-        <button onclick="makeRequest('/tasks', 'GET')">Fetch All Tasks</button>[m
+[32m+[m[32m    <!-- POST -->[m
+[32m+[m[32m    <div class="card">[m
+[32m+[m[32m      <div class="card-accent post-accent"></div>[m
+[32m+[m[32m      <span class="method-label post-label">POST</span>[m
+[32m+[m[32m      <h3>Create Task</h3>[m
+[32m+[m[32m      <p>Adds a new task. Returns 201 Created on success.</p>[m
+[32m+[m[32m      <div class="field-row">[m
+[32m+[m[32m        <input type="text" id="postTitle" placeholder="Task title" value="New Intern Task"/>[m
+[32m+[m[32m      </div>[m
+[32m+[m[32m      <div class="field-row">[m
+[32m+[m[32m        <input type="text" id="postNotes" placeholder="Notes (optional)" value="Successfully triggered a POST"/>[m
+[32m+[m[32m      </div>[m
+[32m+[m[32m      <button class="btn btn-post" onclick="triggerPost()">＋ Create Task</button>[m
+     </div>[m
+ [m
+[31m-    <div class="method-section post">[m
+[31m-        <h3><span style="color:#28a745">POST</span> - Create Task</h3>[m
+[31m-        <input type="text" id="postTitle" placeholder="Task Title" value="New Intern Task">[m
+[31m-        <input type="text" id="postNotes" placeholder="Notes" value="Successfully triggered a POST request">[m
+[31m-        <button onclick="triggerPost()">Send POST Request</button>[m
+[32m+[m[32m    <!-- PUT -->[m
+[32m+[m[32m    <div class="card">[m
+[32m+[m[32m      <div class="card-accent put-accent"></div>[m
+[32m+[m[32m      <span class="method-label put-label">PUT</span>[m
+[32m+[m[32m      <h3>Replace Task</h3>[m
+[32m+[m[32m      <p>Full overwrite of a task. All fields are replaced.</p>[m
+[32m+[m[32m      <div class="field-row">[m
+[32m+[m[32m        <input type="number" id="putId" value="1" min="1"/>[m
+[32m+[m[32m        <input type="text" id="putTitle" value="Completely Overwritten Title"/>[m
+[32m+[m[32m      </div>[m
+[32m+[m[32m      <div class="field-row">[m
+[32m+[m[32m        <input type="text" id="putNotes" value="PUT replaced everything."/>[m
+[32m+[m[32m      </div>[m
+[32m+[m[32m      <button class="btn btn-put" onclick="triggerPut()">↺ Replace Task</button>[m
+     </div>[m
+ [m
+[31m-    <div class="method-section put">[m
+[31m-        <h3><span style="color:#ffc107">PUT</span> - Complete Replace Task #1</h3>[m
+[31m-        <p><small>Must supply ALL fields. (Overwrites Title, Completed status, and Notes)</small></p>[m
+[31m-        <button onclick="triggerPut()">Send PUT Request (Overwrites Task 1)</button>[m
+[32m+[m[32m    <!-- PATCH -->[m
+[32m+[m[32m    <div class="card">[m
+[32m+[m[32m      <div class="card-accent patch-accent"></div>[m
+[32m+[m[32m      <span class="method-label patch-label">PATCH</span>[m
+[32m+[m[32m      <h3>Patch Task</h3>[m
+[32m+[m[32m      <p>Partial update — only sends the fields you specify.</p>[m
+[32m+[m[32m      <div class="field-row">[m
+[32m+[m[32m        <input type="number" id="patchId" value="2" min="1"/>[m
+[32m+[m[32m        <input type="text" id="patchTitle" placeholder="New title (optional)"/>[m
+[32m+[m[32m      </div>[m
+[32m+[m[32m      <button class="btn btn-patch" onclick="triggerPatch()">✎ Mark Completed</button>[m
+     </div>[m
+ [m
+[31m-    <div class="method-section patch">[m
+[31m-        <h3><span style="color:#17a2b8">PATCH</span> - Partially Update Task #2</h3>[m
+[31m-        <p><small>Only modifies the 'completed' field without touching Title or Notes.</small></p>[m
+[31m-        <button onclick="triggerPatch()">Send PATCH Request (Toggles completed to true)</button>[m
+[32m+[m[32m    <!-- DELETE -->[m
+[32m+[m[32m    <div class="card">[m
+[32m+[m[32m      <div class="card-accent del-accent"></div>[m
+[32m+[m[32m      <span class="method-label del-label">DELETE</span>[m
+[32m+[m[32m      <h3>Delete Task</h3>[m
+[32m+[m[32m      <p>Permanently removes a task by its ID.</p>[m
+[32m+[m[32m      <div class="field-row">[m
+[32m+[m[32m        <input type="number" id="deleteId" value="1" min="1"/>[m
+[32m+[m[32m      </div>[m
+[32m+[m[32m      <button class="btn btn-delete" onclick="triggerDelete()">✕ Delete Task</button>[m
+     </div>[m
+ [m
+[31m-    <div class="method-section delete">[m
+[31m-        <h3><span style="color:#dc3545">DELETE</span> - Remove Task</h3>[m
+[31m-        <input type="number" id="deleteId" placeholder="Task ID" value="1" style="width: 50px;">[m
+[31m-        <button onclick="triggerDelete()">Send DELETE Request</button>[m
+[32m+[m[32m    <!-- Console -->[m
+[32m+[m[32m    <div class="card full">[m
+[32m+[m[32m      <div class="console-header">[m
+[32m+[m[32m        <span>// Response Console</span>[m
+[32m+[m[32m        <button class="clear-btn" onclick="clearOutput()">clear</button>[m
+[32m+[m[32m      </div>[m
+[32m+[m[32m      <pre id="output">Waiting for a request...</pre>[m
+     </div>[m
+ [m
+[31m-    <h3>Console Response Output:</h3>[m
+[31m-    <pre id="output">Click an HTTP operation button above to see the response payload and status code...</pre>[m
+[32m+[m[32m  </div>[m
+ </div>[m
+ [m
+ <script>[m
+[31m-    const BASE_URL = 'http://127.0.0.1:8000';[m
+[31m-[m
+[31m-    async function makeRequest(endpoint, method, bodyData = null) {[m
+[31m-        const outputElement = document.getElementById('output');[m
+[31m-        outputElement.innerText = "Sending request...";[m
+[31m-        [m
+[31m-        const options = {[m
+[31m-            method: method,[m
+[31m-            headers: { 'Content-Type': 'application/json' }[m
+[31m-        };[m
+[31m-        if (bodyData) options.body = JSON.stringify(bodyData);[m
+[31m-[m
+[31m-        try {[m
+[31m-            const response = await fetch(`${BASE_URL}${endpoint}`, options);[m
+[31m-            const data = await response.json();[m
+[31m-            [m
+[31m-            // Format output for display[m
+[31m-            outputElement.innerText = `HTTP STATUS CODE: ${response.status} ${response.statusText}\n\n` + [m
+[31m-                                      JSON.stringify(data, null, 4);[m
+[31m-        } catch (error) {[m
+[31m-            outputElement.innerText = `Error connecting to backend: ${error.message}\nMake sure your Uvicorn server is running!`;[m
+[31m-        }[m
+[31m-    }[m
+[31m-[m
+[31m-    function triggerPost() {[m
+[31m-        const title = document.getElementById('postTitle').value;[m
+[31m-        const notes = document.getElementById('postNotes').value;[m
+[31m-        makeRequest('/tasks', 'POST', { title, notes, completed: false });[m
+[31m-    }[m
+[31m-[m
+[31m-    function triggerPut() {[m
+[31m-        // Complete overwrite object setup[m
+[31m-        makeRequest('/tasks/1', 'PUT', { [m
+[31m-            title: "Completely Overwritten Task Title", [m
+[31m-            completed: false, [m
+[31m-            notes: "The old payload details are gone because PUT completely replaces data."[m
+[31m-        });[m
+[31m-    }[m
+[31m-[m
+[31m-    function triggerPatch() {[m
+[31m-        // Only sending partial modification payload[m
+[31m-        makeRequest('/tasks/2', 'PATCH', { completed: true });[m
+[31m-    }[m
+[31m-[m
+[31m-    function triggerDelete() {[m
+[31m-        const id = document.getElementById('deleteId').value;[m
+[31m-        makeRequest(`/tasks/${id}`, 'DELETE');[m
+[32m+[m[32m  const BASE = 'http://127.0.0.1:8000';[m
+[32m+[m[32m  const out  = document.getElementById('output');[m
+[32m+[m
+[32m+[m[32m  function log(status, statusText, data) {[m
+[32m+[m[32m    const ok = status >= 200 && status < 300;[m
+[32m+[m[32m    const cls = ok ? 'status-ok' : (status >= 400 ? 'status-err' : 'status-warn');[m
+[32m+[m[32m    out.innerHTML =[m
+[32m+[m[32m      `<span class="${cls}">HTTP ${status} ${statusText}</span>\n\n` +[m
+[32m+[m[32m      JSON.stringify(data, null, 2);[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  function clearOutput() { out.innerHTML = 'Cleared.'; }[m
+[32m+[m
+[32m+[m[32m  async function request(path, method, body = null) {[m
+[32m+[m[32m    out.innerHTML = `Sending ${method} ${path}…`;[m
+[32m+[m[32m    const opts = { method, headers: { 'Content-Type': 'application/json' } };[m
+[32m+[m[32m    if (body) opts.body = JSON.stringify(body);[m
+[32m+[m[32m    try {[m
+[32m+[m[32m      const res  = await fetch(BASE + path, opts);[m
+[32m+[m[32m      const data = await res.json();[m
+[32m+[m[32m      log(res.status, res.statusText, data);[m
+[32m+[m[32m      return data;[m
+[32m+[m[32m    } catch (e) {[m
+[32m+[m[32m      out.innerHTML = `<span class="status-err">Connection error: ${e.message}\nIs Uvicorn running?</span>`;[m
+[32m+[m[32m    }[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  function renderTasks(tasks) {[m
+[32m+[m[32m    const el = document.getElementById('task-list');[m
+[32m+[m[32m    if (!tasks?.length) {[m
+[32m+[m[32m      el.innerHTML = '<p class="empty-state">No tasks found.</p>';[m
+[32m+[m[32m      return;[m
+     }[m
+[32m+[m[32m    el.innerHTML = '<div class="task-list">' +[m
+[32m+[m[32m      tasks.map(t => `[m
+[32m+[m[32m        <div class="task-item ${t.completed ? 'done' : ''}">[m
+[32m+[m[32m          <div class="task-id">#${t.id}</div>[m
+[32m+[m[32m          <div class="task-info">[m
+[32m+[m[32m            <div class="task-title">${t.title}</div>[m
+[32m+[m[32m            ${t.notes ? `<div class="task-notes">${t.notes}</div>` : ''}[m
+[32m+[m[32m          </div>[m
+[32m+[m[32m          <span class="task-badge ${t.completed ? 'badge-done' : 'badge-pending'}">[m
+[32m+[m[32m            ${t.completed ? 'DONE' : 'PENDING'}[m
+[32m+[m[32m          </span>[m
+[32m+[m[32m        </div>`).join('') +[m
+[32m+[m[32m      '</div>';[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  async function fetchAllTasks() {[m
+[32m+[m[32m    const data = await request('/tasks', 'GET');[m
+[32m+[m[32m    if (Array.isArray(data)) renderTasks(data);[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  function triggerPost() {[m
+[32m+[m[32m    const title = document.getElementById('postTitle').value.trim();[m
+[32m+[m[32m    const notes = document.getElementById('postNotes').value.trim();[m
+[32m+[m[32m    if (!title) return alert('Title is required.');[m
+[32m+[m[32m    request('/tasks', 'POST', { title, notes: notes || null, completed: false });[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  function triggerPut() {[m
+[32m+[m[32m    const id    = document.getElementById('putId').value;[m
+[32m+[m[32m    const title = document.getElementById('putTitle').value.trim();[m
+[32m+[m[32m    const notes = document.getElementById('putNotes').value.trim();[m
+[32m+[m[32m    if (!title) return alert('Title is required for PUT.');[m
+[32m+[m[32m    request(`/tasks/${id}`, 'PUT', { title, completed: false, notes: notes || null });[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  function triggerPatch() {[m
+[32m+[m[32m    const id    = document.getElementById('patchId').value;[m
+[32m+[m[32m    const title = document.getElementById('patchTitle').value.trim();[m
+[32m+[m[32m    const body  = { completed: true };[m
+[32m+[m[32m    if (title) body.title = title;[m
+[32m+[m[32m    request(`/tasks/${id}`, 'PATCH', body);[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  function triggerDelete() {[m
+[32m+[m[32m    const id = document.getElementById('deleteId').value;[m
+[32m+[m[32m    request(`/tasks/${id}`, 'DELETE');[m
+[32m+[m[32m  }[m
+ </script>[m
+ </body>[m
+ </html>[m
+[1mdiff --git a/main.py b/main.py[m
+[1mindex e904671..889194b 100644[m
+[1m--- a/main.py[m
+[1m+++ b/main.py[m
+[36m@@ -1,91 +1,157 @@[m
+ from fastapi import FastAPI, HTTPException, status[m
+ from fastapi.middleware.cors import CORSMiddleware[m
+[31m-from pydantic import BaseModel[m
+[32m+[m[32mfrom pydantic import BaseModel, Field[m
+ from typing import Optional[m
+[32m+[m[32mfrom contextlib import asynccontextmanager[m
+[32m+[m[32mfrom datetime import datetime, timezone[m
+[32m+[m[32mimport itertools[m
+ [m
+[31m-app = FastAPI(title="Day 1 FastAPI Demo")[m
+[32m+[m
+[32m+[m[32m# --------------------------------------------------------------------------- #[m
+[32m+[m[32m#  Lifespan: runs startup/shutdown logic cleanly (replaces deprecated events)  #[m
+[32m+[m[32m# --------------------------------------------------------------------------- #[m
+[32m+[m[32m@asynccontextmanager[m
+[32m+[m[32masync def lifespan(app: FastAPI):[m
+[32m+[m[32m    # Startup[m
+[32m+[m[32m    print("🚀 FastAPI Task API started")[m
+[32m+[m[32m    yield[m
+[32m+[m[32m    # Shutdown[m
+[32m+[m[32m    print("🛑 FastAPI Task API shutting down")[m
+[32m+[m
+[32m+[m
+[32m+[m[32mapp = FastAPI([m
+[32m+[m[32m    title="Task API",[m
+[32m+[m[32m    description="A clean REST API for managing tasks",[m
+[32m+[m[32m    version="2.0.0",[m
+[32m+[m[32m    lifespan=lifespan,[m
+[32m+[m[32m)[m
+ [m
+ app.add_middleware([m
+     CORSMiddleware,[m
+[31m-    allow_origins=["*"], # In production, specify your exact frontend domain[m
+[32m+[m[32m    allow_origins=["*"],   # Lock down to your frontend domain in production[m
+     allow_credentials=True,[m
+     allow_methods=["*"],[m
+     allow_headers=["*"],[m
+ )[m
+ [m
+[31m-# In-memory database (Resets when server restarts)[m
+[31m-tasks_db = {[m
+[31m-    1: {"id": 1, "title": "Learn HTTP Methods", "completed": True, "notes": "Read Day 1 docs"},[m
+[31m-    2: {"id": 2, "title": "Setup FastAPI on Ubuntu", "completed": False, "notes": "Pending installation"}[m
+[32m+[m
+[32m+[m[32m# --------------------------------------------------------------------------- #[m
+[32m+[m[32m#  In-memory store + auto-incrementing ID counter                              #[m
+[32m+[m[32m# --------------------------------------------------------------------------- #[m
+[32m+[m[32m_id_counter = itertools.count(start=3)   # next free ID starts at 3[m
+[32m+[m
+[32m+[m[32mtasks_db: dict[int, dict] = {[m
+[32m+[m[32m    1: {[m
+[32m+[m[32m        "id": 1,[m
+[32m+[m[32m        "title": "Learn HTTP Methods",[m
+[32m+[m[32m        "completed": True,[m
+[32m+[m[32m        "notes": "Read Day 1 docs",[m
+[32m+[m[32m        "created_at": "2025-01-01T09:00:00Z",[m
+[32m+[m[32m    },[m
+[32m+[m[32m    2: {[m
+[32m+[m[32m        "id": 2,[m
+[32m+[m[32m        "title": "Setup FastAPI on Ubuntu",[m
+[32m+[m[32m        "completed": False,[m
+[32m+[m[32m        "notes": "Pending installation",[m
+[32m+[m[32m        "created_at": "2025-01-01T10:00:00Z",[m
+[32m+[m[32m    },[m
+ }[m
+ [m
+[31m-# Pydantic Schemas for Data Validation (Backend Trust Boundary)[m
+[32m+[m
+[32m+[m[32mdef _now_iso() -> str:[m
+[32m+[m[32m    return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")[m
+[32m+[m
+[32m+[m
+[32m+[m[32m# --------------------------------------------------------------------------- #[m
+[32m+[m[32m#  Pydantic schemas                                                             #[m
+[32m+[m[32m# --------------------------------------------------------------------------- #[m
+ class TaskCreate(BaseModel):[m
+[31m-    title: str[m
+[32m+[m[32m    title: str = Field(..., min_length=1, max_length=200)[m
+     completed: bool = False[m
+[31m-    notes: Optional[str] = None[m
+[32m+[m[32m    notes: Optional[str] = Field(default=None, max_length=1000)[m
+[32m+[m
+ [m
+[31m-class TaskUpdate(BaseModel): # For PUT (Full Update)[m
+[31m-    title: str[m
+[32m+[m[32mclass TaskUpdate(BaseModel):          # PUT — full replacement[m
+[32m+[m[32m    title: str = Field(..., min_length=1, max_length=200)[m
+     completed: bool[m
+[31m-    notes: Optional[str] = None[m
+[32m+[m[32m    notes: Optional[str] = Field(default=None, max_length=1000)[m
+ [m
+[31m-class TaskPatch(BaseModel): # For PATCH (Partial Update)[m
+[31m-    title: Optional[str] = None[m
+[32m+[m
+[32m+[m[32mclass TaskPatch(BaseModel):           # PATCH — partial update[m
+[32m+[m[32m    title: Optional[str] = Field(default=None, min_length=1, max_length=200)[m
+     completed: Optional[bool] = None[m
+[31m-    notes: Optional[str] = None[m
+[32m+[m[32m    notes: Optional[str] = Field(default=None, max_length=1000)[m
+[32m+[m
+[32m+[m
+[32m+[m[32m# --------------------------------------------------------------------------- #[m
+[32m+[m[32m#  Helper                                                                       #[m
+[32m+[m[32m# --------------------------------------------------------------------------- #[m
+[32m+[m[32mdef _get_task_or_404(task_id: int) -> dict:[m
+[32m+[m[32m    if task_id not in tasks_db:[m
+[32m+[m[32m        raise HTTPException([m
+[32m+[m[32m            status_code=status.HTTP_404_NOT_FOUND,[m
+[32m+[m[32m            detail=f"Task {task_id} not found.",[m
+[32m+[m[32m        )[m
+[32m+[m[32m    return tasks_db[task_id][m
+ [m
+[31m-# --- HTTP METHODS ---[m
+ [m
+[31m-# 1. GET (Read all or read one)[m
+[31m-@app.get("/tasks")[m
+[32m+[m[32m# --------------------------------------------------------------------------- #[m
+[32m+[m[32m#  Routes                                                                       #[m
+[32m+[m[32m# --------------------------------------------------------------------------- #[m
+[32m+[m
+[32m+[m[32m@app.get("/health", tags=["meta"])[m
+[32m+[m[32mdef health_check():[m
+[32m+[m[32m    """Quick liveness probe."""[m
+[32m+[m[32m    return {"status": "ok", "timestamp": _now_iso()}[m
+[32m+[m
+[32m+[m
+[32m+[m[32m# GET — list all tasks[m
+[32m+[m[32m@app.get("/tasks", tags=["tasks"])[m
+ def get_all_tasks():[m
+     return list(tasks_db.values())[m
+ [m
+[31m-@app.get("/tasks/{task_id}")[m
+[32m+[m
+[32m+[m[32m# GET — single task[m
+[32m+[m[32m@app.get("/tasks/{task_id}", tags=["tasks"])[m
+ def get_task(task_id: int):[m
+[31m-    if task_id not in tasks_db:[m
+[31m-        raise HTTPException(status_code=404, detail="Task not found")[m
+[31m-    return tasks_db[task_id][m
+[32m+[m[32m    return _get_task_or_404(task_id)[m
+ [m
+[31m-# 2. POST (Create new data)[m
+[31m-@app.post("/tasks", status_code=status.HTTP_201_CREATED)[m
+[32m+[m
+[32m+[m[32m# POST — create[m
+[32m+[m[32m@app.post("/tasks", status_code=status.HTTP_201_CREATED, tags=["tasks"])[m
+ def create_task(task: TaskCreate):[m
+[31m-    new_id = max(tasks_db.keys()) + 1 if tasks_db else 1[m
+[31m-    new_task = {"id": new_id, **task.model_dump()}[m
+[32m+[m[32m    new_id = next(_id_counter)[m
+[32m+[m[32m    new_task = {"id": new_id, **task.model_dump(), "created_at": _now_iso()}[m
+     tasks_db[new_id] = new_task[m
+     return new_task[m
+ [m
+[31m-# 3. PUT (Replace/Overwrite existing data completely)[m
+[31m-@app.put("/tasks/{task_id}")[m
+[31m-def update_task_completely(task_id: int, task_data: TaskUpdate):[m
+[31m-    if task_id not in tasks_db:[m
+[31m-        raise HTTPException(status_code=404, detail="Task not found")[m
+[31m-    [m
+[31m-    updated_task = {"id": task_id, **task_data.model_dump()}[m
+[31m-    tasks_db[task_id] = updated_task[m
+[31m-    return updated_task[m
+[31m-[m
+[31m-# 4. PATCH (Modify specific fields partially)[m
+[31m-@app.patch("/tasks/{task_id}")[m
+[31m-def update_task_partially(task_id: int, task_data: TaskPatch):[m
+[31m-    if task_id not in tasks_db:[m
+[31m-        raise HTTPException(status_code=404, detail="Task not found")[m
+[31m-    [m
+[31m-    stored_task = tasks_db[task_id][m
+[31m-    # Filter out fields that weren't sent in the request[m
+[31m-    update_fields = task_data.model_dump(exclude_unset=True)[m
+[31m-    [m
+[31m-    for key, value in update_fields.items():[m
+[31m-        stored_task[key] = value[m
+[31m-        [m
+[31m-    tasks_db[task_id] = stored_task[m
+[31m-    return stored_task[m
+[31m-[m
+[31m-# 5. DELETE (Remove data)[m
+[31m-@app.delete("/tasks/{task_id}")[m
+[32m+[m
+[32m+[m[32m# PUT — full replacement[m
+[32m+[m[32m@app.put("/tasks/{task_id}", tags=["tasks"])[m
+[32m+[m[32mdef replace_task(task_id: int, task_data: TaskUpdate):[m
+[32m+[m[32m    existing = _get_task_or_404(task_id)[m
+[32m+[m[32m    updated = {[m
+[32m+[m[32m        "id": task_id,[m
+[32m+[m[32m        **task_data.model_dump(),[m
+[32m+[m[32m        "created_at": existing.get("created_at", _now_iso()),[m
+[32m+[m[32m    }[m
+[32m+[m[32m    tasks_db[task_id] = updated[m
+[32m+[m[32m    return updated[m
+[32m+[m
+[32m+[m
+[32m+[m[32m# PATCH — partial update[m
+[32m+[m[32m@app.patch("/tasks/{task_id}", tags=["tasks"])[m
+[32m+[m[32mdef patch_task(task_id: int, task_data: TaskPatch):[m
+[32m+[m[32m    stored = _get_task_or_404(task_id)[m
+[32m+[m[32m    changes = task_data.model_dump(exclude_unset=True)[m
+[32m+[m[32m    stored.update(changes)[m
+[32m+[m[32m    tasks_db[task_id] = stored[m
+[32m+[m[32m    return stored[m
+[32m+[m
+[32m+[m
+[32m+[m[32m# DELETE — remove[m
+[32m+[m[32m@app.delete("/tasks/{task_id}", status_code=status.HTTP_200_OK, tags=["tasks"])[m
+ def delete_task(task_id: int):[m
+[31m-    if task_id not in tasks_db:[m
+[31m-        raise HTTPException(status_code=404, detail="Task not found")[m
+[32m+[m[32m    _get_task_or_404(task_id)[m
+     del tasks_db[task_id][m
+[31m-    return {"detail": f"Task {task_id} successfully deleted"}[m
+[32m+[m[32m    return {"detail": f"Task {task_id} deleted successfully."}[m

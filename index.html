@@ -1,107 +1,376 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Day 1 API Tester</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 30px; background-color: #f4f6f9; }
-        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        button { background: #007bff; color: white; border: none; padding: 10px 15px; cursor: pointer; border-radius: 4px; margin: 5px 0; }
-        button:hover { background: #0056b3; }
-        .method-section { border-left: 5px solid #007bff; padding-left: 15px; margin: 20px 0; background: #fafafa; padding-top: 5px; padding-bottom: 10px;}
-        .post { border-color: #28a745; } .put { border-color: #ffc107; } .patch { border-color: #17a2b8; } .delete { border-color: #dc3545; }
-        pre { background: #272822; color: #f8f8f2; padding: 15px; border-radius: 4px; overflow-x: auto; max-height: 250px; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Task API Tester</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d0f14;
+      --surface:   #151820;
+      --card:      #1c202c;
+      --border:    #2a2f3e;
+      --muted:     #3d4460;
+      --text:      #e2e6f3;
+      --dim:       #7b84a3;
+      --get:       #4ade80;
+      --post:      #60a5fa;
+      --put:       #fbbf24;
+      --patch:     #a78bfa;
+      --delete:    #f87171;
+      --get-bg:    #052e16;
+      --post-bg:   #0c1d3b;
+      --put-bg:    #2d1e04;
+      --patch-bg:  #1e1535;
+      --delete-bg: #2d0a0a;
+      --radius:    10px;
+    }
+
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 16px;
+    }
+
+    .wrapper { max-width: 900px; margin: 0 auto; }
+
+    /* Header */
+    .header { margin-bottom: 36px; }
+    .header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #e2e6f3 40%, #7b84a3);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header p { color: var(--dim); font-size: 0.8rem; margin-top: 6px; }
+    .server-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 6px; padding: 6px 12px; margin-top: 12px;
+      font-size: 0.75rem; color: var(--dim);
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--get);
+      box-shadow: 0 0 6px var(--get);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    /* Layout */
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media(max-width:640px){ .grid{grid-template-columns:1fr;} }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color .2s;
+    }
+    .card:hover { border-color: var(--muted); }
+    .card.full { grid-column: 1/-1; }
+    .card-accent {
+      position: absolute; top: 0; left: 0;
+      width: 4px; height: 100%;
+    }
+    .get-accent  { background: var(--get);    }
+    .post-accent { background: var(--post);   }
+    .put-accent  { background: var(--put);    }
+    .patch-accent{ background: var(--patch);  }
+    .del-accent  { background: var(--delete); }
+
+    .method-label {
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; padding: 3px 8px; border-radius: 4px;
+      display: inline-block; margin-bottom: 10px;
+    }
+    .get-label   { color: var(--get);    background: var(--get-bg);    }
+    .post-label  { color: var(--post);   background: var(--post-bg);   }
+    .put-label   { color: var(--put);    background: var(--put-bg);    }
+    .patch-label { color: var(--patch);  background: var(--patch-bg);  }
+    .del-label   { color: var(--delete); background: var(--delete-bg); }
+
+    .card h3 { font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: var(--text); }
+    .card p  { font-size: 0.72rem; color: var(--dim); margin-bottom: 14px; line-height: 1.5; }
+
+    /* Inputs */
+    .field-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    input[type="text"], input[type="number"] {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px; color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem; padding: 8px 10px;
+      outline: none; flex: 1; min-width: 100px;
+      transition: border-color .2s;
+    }
+    input:focus { border-color: var(--muted); }
+    input[type="number"] { max-width: 80px; flex: none; }
+
+    /* Buttons */
+    .btn {
+      border: none; cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem; font-weight: 600;
+      padding: 9px 16px; border-radius: 6px;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: filter .15s, transform .1s;
+      white-space: nowrap;
+    }
+    .btn:hover  { filter: brightness(1.15); }
+    .btn:active { transform: scale(.97); }
+    .btn-get    { background: var(--get-bg);    color: var(--get);    border: 1px solid var(--get);    }
+    .btn-post   { background: var(--post-bg);   color: var(--post);   border: 1px solid var(--post);   }
+    .btn-put    { background: var(--put-bg);    color: var(--put);    border: 1px solid var(--put);    }
+    .btn-patch  { background: var(--patch-bg);  color: var(--patch);  border: 1px solid var(--patch);  }
+    .btn-delete { background: var(--delete-bg); color: var(--delete); border: 1px solid var(--delete); }
+
+    /* Task list */
+    .task-list { display: flex; flex-direction: column; gap: 8px; }
+    .task-item {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 14px;
+      font-size: 0.78rem; transition: background .2s;
+    }
+    .task-item.done .task-title { text-decoration: line-through; color: var(--dim); }
+    .task-id {
+      min-width: 28px; height: 28px; border-radius: 6px;
+      background: var(--muted); color: var(--text);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem; font-weight: 700;
+    }
+    .task-info { flex: 1; }
+    .task-title { font-weight: 600; }
+    .task-notes { font-size: 0.68rem; color: var(--dim); margin-top: 2px; }
+    .task-badge {
+      font-size: 0.6rem; padding: 2px 7px; border-radius: 4px;
+      font-weight: 700; letter-spacing: 1px;
+    }
+    .badge-done   { background: var(--get-bg);    color: var(--get);    }
+    .badge-pending{ background: var(--delete-bg); color: var(--delete); }
+    .empty-state  { color: var(--dim); font-size: 0.78rem; text-align: center; padding: 20px 0; }
+
+    /* Console */
+    .console-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .console-header span { font-size: 0.75rem; color: var(--dim); }
+    .clear-btn {
+      font-size: 0.65rem; color: var(--dim); background: none;
+      border: 1px solid var(--border); border-radius: 4px;
+      padding: 3px 8px; cursor: pointer; font-family: inherit;
+      transition: color .2s;
+    }
+    .clear-btn:hover { color: var(--text); }
+
+    pre#output {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 0.75rem;
+      line-height: 1.7;
+      max-height: 300px;
+      overflow-y: auto;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .status-ok   { color: var(--get);    }
+    .status-err  { color: var(--delete); }
+    .status-warn { color: var(--put);    }
+  </style>
 </head>
 <body>
+<div class="wrapper">
 
-<div class="container">
-    <h2>🚀HTTP Method Tester Webpage</h2>
-    <p>Interact with your local FastAPI server running at <code>http://127.0.0.1:8000</code></p>
+  <!-- Header -->
+  <div class="header">
+    <h1>Task API Tester</h1>
+    <p>Interactive console for your local FastAPI server</p>
+    <div class="server-badge">
+      <span class="dot"></span>
+      <span>http://127.0.0.1:8000</span>
+    </div>
+  </div>
 
-    <div class="method-section">
-        <h3><span style="color:#007bff">GET</span> - Fetch Tasks</h3>
-        <button onclick="makeRequest('/tasks', 'GET')">Fetch All Tasks</button>
+  <div class="grid">
+
+    <!-- GET -->
+    <div class="card full">
+      <div class="card-accent get-accent"></div>
+      <span class="method-label get-label">GET</span>
+      <h3>Fetch All Tasks</h3>
+      <p>Retrieves every task from the server and renders them below.</p>
+      <button class="btn btn-get" onclick="fetchAllTasks()">⬇ Fetch Tasks</button>
+      <div id="task-list" style="margin-top:14px;">
+        <p class="empty-state">Hit "Fetch Tasks" to load data.</p>
+      </div>
     </div>
 
-    <div class="method-section post">
-        <h3><span style="color:#28a745">POST</span> - Create Task</h3>
-        <input type="text" id="postTitle" placeholder="Task Title" value="New Intern Task">
-        <input type="text" id="postNotes" placeholder="Notes" value="Successfully triggered a POST request">
-        <button onclick="triggerPost()">Send POST Request</button>
+    <!-- POST -->
+    <div class="card">
+      <div class="card-accent post-accent"></div>
+      <span class="method-label post-label">POST</span>
+      <h3>Create Task</h3>
+      <p>Adds a new task. Returns 201 Created on success.</p>
+      <div class="field-row">
+        <input type="text" id="postTitle" placeholder="Task title" value="New Intern Task"/>
+      </div>
+      <div class="field-row">
+        <input type="text" id="postNotes" placeholder="Notes (optional)" value="Successfully triggered a POST"/>
+      </div>
+      <button class="btn btn-post" onclick="triggerPost()">＋ Create Task</button>
     </div>
 
-    <div class="method-section put">
-        <h3><span style="color:#ffc107">PUT</span> - Complete Replace Task #1</h3>
-        <p><small>Must supply ALL fields. (Overwrites Title, Completed status, and Notes)</small></p>
-        <button onclick="triggerPut()">Send PUT Request (Overwrites Task 1)</button>
+    <!-- PUT -->
+    <div class="card">
+      <div class="card-accent put-accent"></div>
+      <span class="method-label put-label">PUT</span>
+      <h3>Replace Task</h3>
+      <p>Full overwrite of a task. All fields are replaced.</p>
+      <div class="field-row">
+        <input type="number" id="putId" value="1" min="1"/>
+        <input type="text" id="putTitle" value="Completely Overwritten Title"/>
+      </div>
+      <div class="field-row">
+        <input type="text" id="putNotes" value="PUT replaced everything."/>
+      </div>
+      <button class="btn btn-put" onclick="triggerPut()">↺ Replace Task</button>
     </div>
 
-    <div class="method-section patch">
-        <h3><span style="color:#17a2b8">PATCH</span> - Partially Update Task #2</h3>
-        <p><small>Only modifies the 'completed' field without touching Title or Notes.</small></p>
-        <button onclick="triggerPatch()">Send PATCH Request (Toggles completed to true)</button>
+    <!-- PATCH -->
+    <div class="card">
+      <div class="card-accent patch-accent"></div>
+      <span class="method-label patch-label">PATCH</span>
+      <h3>Patch Task</h3>
+      <p>Partial update — only sends the fields you specify.</p>
+      <div class="field-row">
+        <input type="number" id="patchId" value="2" min="1"/>
+        <input type="text" id="patchTitle" placeholder="New title (optional)"/>
+      </div>
+      <button class="btn btn-patch" onclick="triggerPatch()">✎ Mark Completed</button>
     </div>
 
-    <div class="method-section delete">
-        <h3><span style="color:#dc3545">DELETE</span> - Remove Task</h3>
-        <input type="number" id="deleteId" placeholder="Task ID" value="1" style="width: 50px;">
-        <button onclick="triggerDelete()">Send DELETE Request</button>
+    <!-- DELETE -->
+    <div class="card">
+      <div class="card-accent del-accent"></div>
+      <span class="method-label del-label">DELETE</span>
+      <h3>Delete Task</h3>
+      <p>Permanently removes a task by its ID.</p>
+      <div class="field-row">
+        <input type="number" id="deleteId" value="1" min="1"/>
+      </div>
+      <button class="btn btn-delete" onclick="triggerDelete()">✕ Delete Task</button>
     </div>
 
-    <h3>Console Response Output:</h3>
-    <pre id="output">Click an HTTP operation button above to see the response payload and status code...</pre>
+    <!-- Console -->
+    <div class="card full">
+      <div class="console-header">
+        <span>// Response Console</span>
+        <button class="clear-btn" onclick="clearOutput()">clear</button>
+      </div>
+      <pre id="output">Waiting for a request...</pre>
+    </div>
+
+  </div>
 </div>
 
 <script>
-    const BASE_URL = 'http://127.0.0.1:8000';
+  const BASE = 'http://127.0.0.1:8000';
+  const out  = document.getElementById('output');
 
-    async function makeRequest(endpoint, method, bodyData = null) {
-        const outputElement = document.getElementById('output');
-        outputElement.innerText = "Sending request...";
-        
-        const options = {
-            method: method,
-            headers: { 'Content-Type': 'application/json' }
-        };
-        if (bodyData) options.body = JSON.stringify(bodyData);
+  function log(status, statusText, data) {
+    const ok = status >= 200 && status < 300;
+    const cls = ok ? 'status-ok' : (status >= 400 ? 'status-err' : 'status-warn');
+    out.innerHTML =
+      `<span class="${cls}">HTTP ${status} ${statusText}</span>\n\n` +
+      JSON.stringify(data, null, 2);
+  }
 
-        try {
-            const response = await fetch(`${BASE_URL}${endpoint}`, options);
-            const data = await response.json();
-            
-            // Format output for display
-            outputElement.innerText = `HTTP STATUS CODE: ${response.status} ${response.statusText}\n\n` + 
-                                      JSON.stringify(data, null, 4);
-        } catch (error) {
-            outputElement.innerText = `Error connecting to backend: ${error.message}\nMake sure your Uvicorn server is running!`;
-        }
+  function clearOutput() { out.innerHTML = 'Cleared.'; }
+
+  async function request(path, method, body = null) {
+    out.innerHTML = `Sending ${method} ${path}…`;
+    const opts = { method, headers: { 'Content-Type': 'application/json' } };
+    if (body) opts.body = JSON.stringify(body);
+    try {
+      const res  = await fetch(BASE + path, opts);
+      const data = await res.json();
+      log(res.status, res.statusText, data);
+      return data;
+    } catch (e) {
+      out.innerHTML = `<span class="status-err">Connection error: ${e.message}\nIs Uvicorn running?</span>`;
     }
+  }
 
-    function triggerPost() {
-        const title = document.getElementById('postTitle').value;
-        const notes = document.getElementById('postNotes').value;
-        makeRequest('/tasks', 'POST', { title, notes, completed: false });
+  function renderTasks(tasks) {
+    const el = document.getElementById('task-list');
+    if (!tasks?.length) {
+      el.innerHTML = '<p class="empty-state">No tasks found.</p>';
+      return;
     }
+    el.innerHTML = '<div class="task-list">' +
+      tasks.map(t => `
+        <div class="task-item ${t.completed ? 'done' : ''}">
+          <div class="task-id">#${t.id}</div>
+          <div class="task-info">
+            <div class="task-title">${t.title}</div>
+            ${t.notes ? `<div class="task-notes">${t.notes}</div>` : ''}
+          </div>
+          <span class="task-badge ${t.completed ? 'badge-done' : 'badge-pending'}">
+            ${t.completed ? 'DONE' : 'PENDING'}
+          </span>
+        </div>`).join('') +
+      '</div>';
+  }
 
-    function triggerPut() {
-        // Complete overwrite object setup
-        makeRequest('/tasks/1', 'PUT', { 
-            title: "Completely Overwritten Task Title", 
-            completed: false, 
-            notes: "The old payload details are gone because PUT completely replaces data."
-        });
-    }
+  async function fetchAllTasks() {
+    const data = await request('/tasks', 'GET');
+    if (Array.isArray(data)) renderTasks(data);
+  }
 
-    function triggerPatch() {
-        // Only sending partial modification payload
-        makeRequest('/tasks/2', 'PATCH', { completed: true });
-    }
+  function triggerPost() {
+    const title = document.getElementById('postTitle').value.trim();
+    const notes = document.getElementById('postNotes').value.trim();
+    if (!title) return alert('Title is required.');
+    request('/tasks', 'POST', { title, notes: notes || null, completed: false });
+  }
 
-    function triggerDelete() {
-        const id = document.getElementById('deleteId').value;
-        makeRequest(`/tasks/${id}`, 'DELETE');
-    }
+  function triggerPut() {
+    const id    = document.getElementById('putId').value;
+    const title = document.getElementById('putTitle').value.trim();
+    const notes = document.getElementById('putNotes').value.trim();
+    if (!title) return alert('Title is required for PUT.');
+    request(`/tasks/${id}`, 'PUT', { title, completed: false, notes: notes || null });
+  }
+
+  function triggerPatch() {
+    const id    = document.getElementById('patchId').value;
+    const title = document.getElementById('patchTitle').value.trim();
+    const body  = { completed: true };
+    if (title) body.title = title;
+    request(`/tasks/${id}`, 'PATCH', body);
+  }
+
+  function triggerDelete() {
+    const id = document.getElementById('deleteId').value;
+    request(`/tasks/${id}`, 'DELETE');
+  }
 </script>
 </body>
 </html>
